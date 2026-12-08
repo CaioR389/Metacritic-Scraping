@@ -215,7 +215,7 @@ def browse_scraping(url, ano: str, sobrescrever: bool):
     soup = BeautifulSoup(html, "html.parser")
 
     # Nome do CSV em que será armazenado os dados
-    nome_arquivo = "jogos_por_ano/jogos" + str(ano) + ".csv"
+    nome_arquivo = "dados/jogos" + str(ano) + ".csv"
 
     if sobrescrever:
         criar_csv(nome_arquivo)

@@ -1,57 +1,65 @@
-import csv
 from pathlib import Path
 from config import cabeçalho
 import pandas as pd
 
-def juntar_anos(pasta="jogos_por_ano"):
-    arquivos_limpos = sorted(Path(pasta).glob("jogos*_limpo.csv"))
 
+def limpar(pasta="dados"):
     partes = []
-    for a in arquivos_limpos:
-        partes.append(pd.read_csv(a, sep="\t", dtype=str, keep_default_na=False))
 
+    arquivos = sorted(Path(pasta).glob("jogos*.csv"))
+
+    for arq in arquivos:
+        df = pd.read_csv(
+            arq,
+            sep="\t",
+            dtype=str,
+            keep_default_na=False
+        )
+
+        # Substituir valores tdb (to be determinated) por valores nulos para melhor leitura como N/A
+        df = df.replace(["tbd", "tdb"], "")
+
+        # Retira vírgula das extremidades das plataformas (arquivo original poderia esperar mais um valor ser contatenado)
+        df.iloc[:, 10] = df.iloc[:, 10].str.strip(" ,\xa0")
+
+        # Retira ',' da quantidade de avaliações (ex: de "1,200" para "1200")
+        df.iloc[:, 4] = df.iloc[:, 4].str.replace(",", "", regex=False)
+        df.iloc[:, 7] = df.iloc[:, 7].str.replace(",", "", regex=False)
+
+        # Corrigir valores duplicados entre as colunas metascore e userscore
+        duplicados = (
+            (df.iloc[:, 3] != "") &
+            (df.iloc[:, 3] == df.iloc[:, 6])
+        )
+
+        for idx in df.index[duplicados]:
+            try:
+                if float(df.at[idx, df.columns[3]]) > 10:
+                    df.at[idx, df.columns[6]] = ""
+                else:
+                    df.at[idx, df.columns[3]] = ""
+            except ValueError:
+                pass
+
+        partes.append(df)
+
+    if not partes:
+        print("Nenhum arquivo encontrado.")
+        return
+
+    # Junta todos os anos
     todos = pd.concat(partes, ignore_index=True)
-    todos.to_csv("jogos_geral.csv", sep="\t", index=False)
 
-    print("Gerado o CSV geral.")
+    # Configura o cabeçalho
+    todos.columns = cabeçalho
 
-def limpar_por_ano(pasta="jogos_por_ano"):
-    for arq in sorted(Path(pasta).glob("jogos*.csv")):
-        if "_limpo" in arq.stem or "geral" in arq.stem:
-            continue
-
-        todas_linhas = [cabeçalho]  
-
-        with open(arq, newline="", encoding="utf-8") as f:
-            linhas = csv.reader(f, delimiter="\t")
-            next(linhas) 
-
-            for verificar in linhas:
-                verificar = ["" if c in ("tbd", "tdb") else c for c in verificar]
-                
-                if verificar[10].strip(" ,\xa0") == "":
-                    verificar[10] = ""
-                
-                verificar[4] = verificar[4].replace(",", "")
-                verificar[7] = verificar[7].replace(",", "")
-
-                if verificar[3] != "" and verificar[3] == verificar[6]:
-                    if float(verificar[3]) > 10:
-                        verificar[6] = ""
-                    else:
-                        verificar[3] = ""
-
-                todas_linhas.append(verificar)
-
-        saida = arq.with_name(arq.stem + "_limpo.csv")
-        with open(saida, "w", newline="", encoding="utf-8") as f_saida:
-            csv.writer(f_saida, delimiter="\t").writerows(todas_linhas)
-
-        print("Gerado:", saida.name)
-
-def main():
-    limpar_por_ano()
-    juntar_anos()
+    # Gera o arquivo geral
+    todos.to_csv(
+        "dados/dataset_metacritic.csv",
+        sep="\t",
+        index=False,
+        encoding="utf-8"
+    )
 
 if __name__ == "__main__":
-	main()
+    limpar()
