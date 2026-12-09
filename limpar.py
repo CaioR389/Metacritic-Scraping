@@ -16,7 +16,8 @@ def limpar(pasta="dados"):
             keep_default_na=False
         )
 
-        # Substituir valores tdb (to be determinated) por valores nulos para melhor leitura como N/A
+        # Substituir valores tbd (to be determinated) por valores nulos para melhor leitura como N/A
+        # OBS: Tinha escrito errado no scraping "tdb"
         df = df.replace(["tbd", "tdb"], "")
 
         # Retira vírgula das extremidades das plataformas (arquivo original poderia esperar mais um valor ser contatenado)

@@ -23,7 +23,7 @@ def game_scraping(url):
                 data_lançamento = f"{data_lançamento[4:6]}/{tabela_data[data_lançamento[0:3]]}/{data_lançamento[-4:]}"
 
         except AttributeError:
-            data_lançamento = "tdb"
+            data_lançamento = "tbd"
 
         return data_lançamento
 
@@ -44,7 +44,7 @@ def game_scraping(url):
                 try:
                     return review.find("a", {"data-testid" : "global-score-review-count-link"}).text[9:-15]
                 except AttributeError:
-                    return "tdb"
+                    return "tbd"
 
     def scrap_pmn_meta(soup):
         reviews = soup.find_all("div", {"class" : "flex flex-col lg:flex-row gap-5 pt-6 pb-4"})
@@ -64,7 +64,7 @@ def game_scraping(url):
             except AttributeError:
                 continue
 
-        return "tdb"
+        return "tbd"
             
     def scrap_userscore(soup):
         reviews = soup.find_all("div", {"data-testid" : "global-score-wrapper"})
@@ -81,7 +81,7 @@ def game_scraping(url):
                 try:
                     return review.find("a", {"data-testid" : "global-score-review-count-link"}).text[9:-13]
                 except AttributeError:
-                    return "tdb"
+                    return "tbd"
 
     def scrap_pmn_user(soup):
         reviews = soup.find_all("div", {"class" : "flex flex-col lg:flex-row gap-5 pt-6 pb-4"})
@@ -101,7 +101,7 @@ def game_scraping(url):
             except AttributeError:
                 continue
 
-        return "tdb"
+        return "tbd"
 
     def scrap_plataformas_notas(soup):
         todas_plataformas = soup.find("div", {"data-testid" : "all-platforms"})
@@ -153,7 +153,7 @@ def game_scraping(url):
             if publisher != None:
                 return publisher
             else:
-                return "tdb"
+                return "tbd"
 
         except AttributeError:
             return "tbd"
@@ -163,7 +163,7 @@ def game_scraping(url):
             return soup.find('a', {"class" : "inline-flex cursor-pointer flex-row items-center justify-center gap-2 rounded-sm border border-solid no-underline [transition:all_0.15s_ease] focus-visible:outline-2 focus-visible:outline-offset-[0.125rem] focus-visible:outline-current focus-visible:outline-solid font-[family-name:var(--font-family-body,'Proxima_Nova',sans-serif)] h-8 px-3 text-[0.875rem] leading-[1.625rem] font-normal max-md:px-1 border-(--color-bg-brand-primary-default) bg-(--color-bg-brand-primary-default) text-(--color-text-grayscale-primary-default) hover:border-(--color-bg-brand-primary-hover) hover:bg-(--color-bg-brand-primary-hover) hover:text-(--color-text-grayscale-primary-default) active:border-(--color-bg-brand-primary-pressed) active:bg-(--color-bg-brand-primary-pressed)"}).find("span", {"class" : "leading-none"}).text
         
         except AttributeError:
-            return "tdb"
+            return "tbd"
 
     html = requests.get(url, headers=config.headers).text
     soup = BeautifulSoup(html, "html.parser")
